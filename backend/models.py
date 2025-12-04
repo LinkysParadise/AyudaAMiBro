@@ -152,7 +152,7 @@ class ProgresoJugadorRead(ProgresoJugadorBase):
 
 
 class UsuarioBase(SQLModel):
-    email: str
+    email: str = Field(sa_column_kwargs={"unique": True})
     nombre: str
     rol: str = "usuario"
 

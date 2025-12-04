@@ -42,39 +42,38 @@ async def register_trainer(
             detail="El usuario ya existe",
         )
     
-    # Crear nuevo usuario entrenador
+    # Crear todas las entidades y establecer relaciones
     new_user = Usuario(
         id=request.email,
         email=request.email,
         nombre=request.nombre,
-        rol="entrenador",
+        rol="entrenador"
     )
-    session.add(new_user)
-    session.flush()
-    
-    # Crear un club por defecto
+
     new_club = Club(
         nombre=request.club_nombre,
         ciudad="",
-        usuario_id=new_user.id,
         descripcion=f"Club de {request.nombre}",
+        usuario=new_user
     )
-    session.add(new_club)
-    session.flush()
-    
-    # Crear un entrenador vinculado al club
+
     new_entrenador = Entrenador(
         nombre=request.nombre,
         email=request.email,
         experiencia=0,
         especialidad="Voleibol",
-        club_id=new_club.id,
-        usuario_id=new_user.id,
+        club=new_club,
+        usuario=new_user
     )
+
+    session.add(new_user)
+    session.add(new_club)
     session.add(new_entrenador)
     session.commit()
+
     session.refresh(new_user)
     session.refresh(new_club)
+    session.refresh(new_entrenador)
     
     return {
         "id": new_user.id,
@@ -111,27 +110,31 @@ async def register_athlete(
             detail="El usuario ya existe",
         )
     
-    # Crear nuevo usuario deportista
+    # Crear nuevo usuario y jugador con relaciones
+    club_obj = session.get(Club, request.club_id)
+    if not club_obj:
+        raise HTTPException(status_code=404, detail="Club not found")
+
     new_user = Usuario(
         id=request.email,
         email=request.email,
         nombre=request.nombre,
-        rol="deportista",
+        rol="deportista"
     )
-    session.add(new_user)
-    session.flush()
-    
-    # Crear registro de jugador
+
     new_athlete = Jugador(
         nombre=request.nombre,
-        edad=0,  # Se puede actualizar después
-        posicion="",  # Se puede actualizar después
+        edad=0,
+        posicion="",
         nivel="principiante",
-        club_id=request.club_id,
-        usuario_id=new_user.id,
+        club=club_obj,
+        usuario=new_user
     )
+
+    session.add(new_user)
     session.add(new_athlete)
     session.commit()
+
     session.refresh(new_user)
     session.refresh(new_athlete)
     
