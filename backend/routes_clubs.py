@@ -1,11 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
-from models import Club, ClubRead, ClubBase
+from models import Club, ClubRead
+from schemas.club import ClubBase
 from db import get_session
 from auth import get_current_user
 from datetime import datetime
 
 router = APIRouter(prefix="/clubs", tags=["Clubs"])
+
+
+from services.club_service import create_club_service
 
 
 @router.post("/", response_model=ClubRead, status_code=status.HTTP_201_CREATED)
@@ -15,11 +19,7 @@ async def create_club(
     current_user: dict = Depends(get_current_user),
 ):
     """Crear un nuevo club"""
-    db_club = Club(**club.dict(), usuario_id=current_user["user_id"])
-    session.add(db_club)
-    session.commit()
-    session.refresh(db_club)
-    return db_club
+    return create_club_service(club, current_user["user_id"], session)
 
 
 @router.get("/", response_model=list[ClubRead])
