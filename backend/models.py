@@ -4,12 +4,7 @@ from sqlmodel import Field, SQLModel, Relationship
 from uuid import UUID
 
 
-class ClubBase(SQLModel):
-    nombre: str
-    ciudad: str
-    descripcion: Optional[str] = None
-    logo_url: Optional[str] = None
-    activo: bool = True
+from schemas.club import ClubBase
 
 
 class Club(ClubBase, table=True):
