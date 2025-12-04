@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: volley-club-manager-api
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port 8000
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SUPABASE_URL
+        scope: build,runtime
+      - key: SUPABASE_KEY
+        scope: build,runtime
+      - key: SUPABASE_JWT_SECRET
+        scope: build,runtime
+      - key: DATABASE_URL
+        scope: build,runtime
+
+  - type: static
+    name: volley-club-manager-frontend
+    buildCommand: npm install && npm run build
+    publishPath: dist
+    envVars:
+      - key: VITE_SUPABASE_URL
+        scope: build
+      - key: VITE_SUPABASE_ANON_KEY
+        scope: build
+      - key: VITE_API_URL
+        scope: build
