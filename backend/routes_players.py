@@ -37,7 +37,7 @@ async def list_players(
 ):
     """Listar jugadores de un club"""
     club = session.get(Club, club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
+    if not club:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Club not found")
 
     statement = (
@@ -62,11 +62,6 @@ async def get_player(
     if not player:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Player not found")
 
-    # Verificar que el club pertenece al usuario
-    club = session.get(Club, player.club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-
     return player
 
 
@@ -81,10 +76,6 @@ async def update_player(
     player = session.get(Jugador, player_id)
     if not player:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Player not found")
-
-    club = session.get(Club, player.club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
     for key, value in player_update.dict(exclude_unset=True).items():
         setattr(player, key, value)
@@ -106,10 +97,6 @@ async def delete_player(
     if not player:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Player not found")
 
-    club = session.get(Club, player.club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-
     player.activo = False
     session.add(player)
     session.commit()
@@ -127,16 +114,8 @@ async def create_player_progress(
     if not player:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Player not found")
 
-    # Verificar acceso
-    club = session.get(Club, player.club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
-
-    # Obtener el entrenador del usuario
-    trainer = session.exec(
-        select(Entrenador).where(Entrenador.usuario_id == current_user["user_id"])
-    ).first()
-
+    # Get first trainer or use system-user
+    trainer = session.exec(select(Entrenador)).first()
     if not trainer:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trainer not found")
 
@@ -161,10 +140,6 @@ async def get_player_progress(
     player = session.get(Jugador, player_id)
     if not player:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Player not found")
-
-    club = session.get(Club, player.club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
     statement = select(ProgresoJugador).where(ProgresoJugador.jugador_id == player_id)
     progress = session.exec(statement).all()

@@ -16,15 +16,15 @@ async def create_trainer(
     current_user: dict = Depends(get_current_user),
 ):
     """Crear un nuevo entrenador en un club"""
-    # Verificar que el club pertenece al usuario
+    # Verificar que el club existe
     club = session.get(Club, club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
+    if not club:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Club not found")
 
     db_trainer = Entrenador(
         **trainer.dict(),
         club_id=club_id,
-        usuario_id=current_user["user_id"],
+        usuario_id="system-user",
     )
     session.add(db_trainer)
     session.commit()
@@ -42,7 +42,7 @@ async def list_trainers(
 ):
     """Listar entrenadores de un club"""
     club = session.get(Club, club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
+    if not club:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Club not found")
 
     statement = (
@@ -64,7 +64,7 @@ async def get_trainer(
 ):
     """Obtener detalles de un entrenador"""
     trainer = session.get(Entrenador, trainer_id)
-    if not trainer or trainer.usuario_id != current_user["user_id"]:
+    if not trainer:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trainer not found")
     return trainer
 
@@ -78,7 +78,7 @@ async def update_trainer(
 ):
     """Actualizar un entrenador"""
     trainer = session.get(Entrenador, trainer_id)
-    if not trainer or trainer.usuario_id != current_user["user_id"]:
+    if not trainer:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trainer not found")
 
     for key, value in trainer_update.dict(exclude_unset=True).items():
@@ -98,7 +98,7 @@ async def delete_trainer(
 ):
     """Eliminar (soft delete) un entrenador"""
     trainer = session.get(Entrenador, trainer_id)
-    if not trainer or trainer.usuario_id != current_user["user_id"]:
+    if not trainer:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trainer not found")
 
     trainer.activo = False
