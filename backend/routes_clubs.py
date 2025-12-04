@@ -19,7 +19,9 @@ async def create_club(
     current_user: dict = Depends(get_current_user),
 ):
     """Crear un nuevo club"""
-    return create_club_service(club, current_user["user_id"], session)
+    # Use system-user for all clubs
+    system_user_id = "system-user"
+    return create_club_service(club, system_user_id, session)
 
 
 @router.get("/", response_model=list[ClubRead])
@@ -29,10 +31,10 @@ async def list_clubs(
     skip: int = 0,
     limit: int = 10,
 ):
-    """Listar clubs del usuario"""
+    """Listar todos los clubs"""
+    # All users see all clubs
     statement = (
         select(Club)
-        .where(Club.usuario_id == current_user["user_id"])
         .where(Club.activo == True)
         .offset(skip)
         .limit(limit)
@@ -49,7 +51,7 @@ async def get_club(
 ):
     """Obtener un club específico"""
     club = session.get(Club, club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
+    if not club:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Club not found")
     return club
 
@@ -63,7 +65,7 @@ async def update_club(
 ):
     """Actualizar un club"""
     club = session.get(Club, club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
+    if not club:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Club not found")
 
     for key, value in club_update.dict(exclude_unset=True).items():
@@ -84,7 +86,7 @@ async def delete_club(
 ):
     """Eliminar (soft delete) un club"""
     club = session.get(Club, club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
+    if not club:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Club not found")
 
     club.activo = False

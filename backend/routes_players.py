@@ -17,10 +17,10 @@ async def create_player(
 ):
     """Crear un nuevo jugador en un club"""
     club = session.get(Club, club_id)
-    if not club or club.usuario_id != current_user["user_id"]:
+    if not club:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Club not found")
 
-    db_player = Jugador(**player.dict(), club_id=club_id)
+    db_player = Jugador(**player.dict(), club_id=club_id, usuario_id="system-user")
     session.add(db_player)
     session.commit()
     session.refresh(db_player)

@@ -14,9 +14,24 @@ def seed_database():
     SQLModel.metadata.create_all(engine)
     
     with Session(engine) as session:
+        # Always create dev user (won't duplicate due to primary key)
+        try:
+            dev_user = Usuario(
+                id="system-user",
+                email="system@example.com",
+                nombre="System User",
+                rol="admin",
+            )
+            session.add(dev_user)
+            session.commit()
+            print("✅ Dev user created or already exists")
+        except Exception as e:
+            print(f"⚠️ Dev user already exists: {e}")
+            session.rollback()
+        
         # Verificar si ya existen datos
         existing_users = session.query(Usuario).count()
-        if existing_users > 0:
+        if existing_users > 1:  # More than just dev user
             print("✅ Base de datos ya contiene datos. Saltando seed.")
             return
         
