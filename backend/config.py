@@ -4,15 +4,15 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # Supabase
-    SUPABASE_URL: str
-    SUPABASE_KEY: str
-    SUPABASE_JWT_SECRET: str
+    SUPABASE_URL: str = "https://example.supabase.co"
+    SUPABASE_KEY: str = "example"
+    SUPABASE_JWT_SECRET: str = "example"
 
     # Database
-    DATABASE_URL: str
+    DATABASE_URL: str = "sqlite:///./test.db"
 
     # JWT
-    SECRET_KEY: str
+    SECRET_KEY: str = "your-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 

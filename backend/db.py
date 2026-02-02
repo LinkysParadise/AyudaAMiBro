@@ -5,31 +5,15 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# PostgreSQL connection - try real database, fall back to SQLite for development
-try:
-    engine = create_engine(
-        settings.DATABASE_URL,
-        echo=settings.ENVIRONMENT == "development",
-        future=True
-    )
-    # Test connection
-    with engine.connect() as conn:
-        pass
-    logger.info("Connected to PostgreSQL database")
-except Exception as e:
-    logger.warning(f"Could not connect to PostgreSQL: {e}")
-    # Fall back to SQLite for development
-    try:
-        engine = create_engine(
-            "sqlite:///:memory:",
-            echo=settings.ENVIRONMENT == "development",
-            future=True,
-            connect_args={"check_same_thread": False}
-        )
-        logger.info("Using SQLite in-memory database for development")
-    except Exception as e2:
-        logger.error(f"Could not create fallback database: {e2}")
-        engine = None
+# PostgreSQL connection
+engine = create_engine(
+    settings.DATABASE_URL,
+    echo=settings.ENVIRONMENT == "development",
+    future=True,
+    pool_size=5,
+    max_overflow=10,
+)
+logger.info(f"Database connected: {settings.DATABASE_URL.split('@')[0] if '@' in settings.DATABASE_URL else 'SQLite'}")
 
 
 def create_db_and_tables():
